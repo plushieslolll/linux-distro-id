@@ -1,0 +1,3 @@
+PRETTY_NAME="Example Linux"
+ID=example
+VERSION_ID="1"

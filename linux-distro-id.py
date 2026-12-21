@@ -16,11 +16,17 @@ if len(sys.argv) == 3 and sys.argv[1] == "--":
 
 path = Path(sys.argv[1]) if len(sys.argv)>1 else None
 values = {}
-for line in (path.read_text(encoding='utf8').splitlines() if path else sys.stdin):
+try:
+    lines = path.read_text(encoding='utf8').splitlines() if path else sys.stdin
+except (OSError, UnicodeError) as error:
+    sys.exit(str(error))
+for number, line in enumerate(lines, 1):
     key, sep, raw = line.partition('=')
     if key in {'NAME','PRETTY_NAME','ID','VERSION_ID'} and sep:
-        tokens = shlex.split(raw,comments=True)
-        if tokens:
-            values[key] = tokens[0]
+        try:
+            tokens = shlex.split(raw, comments=True)
+        except ValueError as error:
+            sys.exit(f'Invalid {key} on line {number}: {error}')
+        values[key] = tokens[0] if tokens else ''
 print(values.get('PRETTY_NAME') or values.get('NAME') or values.get('ID','unknown'))
 print('ID:',values.get('ID','unknown'),'version:',values.get('VERSION_ID','unknown'))
